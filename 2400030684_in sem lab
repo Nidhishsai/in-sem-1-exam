@@ -1,0 +1,81 @@
+import React, { useState } from "react";
+
+export default function SortableTable() {
+  // Predefined employee data
+  const initialData = [
+    { name: "Alice", department: "HR", salary: 50000 },
+    { name: "Bob", department: "IT", salary: 65000 },
+    { name: "Charlie", department: "Finance", salary: 60000 },
+    { name: "David", department: "IT", salary: 70000 },
+    { name: "Eve", department: "Marketing", salary: 55000 },
+  ];
+
+  const [data, setData] = useState(initialData);
+  const [sortConfig, setSortConfig] = useState({ key: null, direction: "asc" });
+
+  // Sorting logic
+  const handleSort = (key) => {
+    let direction = "asc";
+    if (sortConfig.key === key && sortConfig.direction === "asc") {
+      direction = "desc";
+    }
+
+    const sortedData = [...data].sort((a, b) => {
+      if (a[key] < b[key]) return direction === "asc" ? -1 : 1;
+      if (a[key] > b[key]) return direction === "asc" ? 1 : -1;
+      return 0;
+    });
+
+    setData(sortedData);
+    setSortConfig({ key, direction });
+  };
+
+  const getSortSymbol = (key) => {
+    if (sortConfig.key !== key) return "↕";
+    return sortConfig.direction === "asc" ? "↑" : "↓";
+  };
+
+  return (
+    <div className="p-6">
+      <h1 className="text-xl font-semibold mb-4 text-center">Sortable Employee Table</h1>
+      <table className="w-full border border-gray-400 text-left">
+        <thead className="bg-gray-200">
+          <tr>
+            <th
+              onClick={() => handleSort("name")}
+              className="p-2 cursor-pointer border-b border-gray-400 hover:bg-gray-300"
+            >
+              Name {getSortSymbol("name")}
+            </th>
+            <th
+              onClick={() => handleSort("department")}
+              className="p-2 cursor-pointer border-b border-gray-400 hover:bg-gray-300"
+            >
+              Department {getSortSymbol("department")}
+            </th>
+            <th
+              onClick={() => handleSort("salary")}
+              className="p-2 cursor-pointer border-b border-gray-400 hover:bg-gray-300"
+            >
+              Salary {getSortSymbol("salary")}
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {data.map((emp, index) => (
+            <tr
+              key={index}
+              className={`${
+                index % 2 === 0 ? "bg-white" : "bg-gray-50"
+              } hover:bg-gray-100`}
+            >
+              <td className="p-2 border-b border-gray-300">{emp.name}</td>
+              <td className="p-2 border-b border-gray-300">{emp.department}</td>
+              <td className="p-2 border-b border-gray-300">{emp.salary}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
